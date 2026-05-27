@@ -57,7 +57,7 @@ func main() {
 	versionMetrics := prometheus.NewRegistry()
 	versionMetrics.MustRegister(version.NewCollector("prometheus_nginxlog_exporter"))
 
-	gatherers := prometheus.Gatherers{versionMetrics}
+	gatherers := prometheus.Gatherers{versionMetrics, prometheus.DefaultGatherer}
 
 	flag.IntVar(&opts.ListenPort, "listen-port", 4040, "HTTP port to listen on")
 	flag.StringVar(&opts.ListenAddress, "listen-address", "0.0.0.0", "IP-address to bind")
@@ -72,6 +72,8 @@ func main() {
 	flag.StringVar(&opts.LogLevel, "log-level", "info", "level of logs. Allowed values: error, warning, info, debug")
 	flag.StringVar(&opts.LogFormat, "log-format", "console", "Define log format. Allowed values: console, json")
 	flag.BoolVar(&opts.VerifyConfig, "verify-config", false, "Enable this flag to check config file loads, then exit")
+	flag.BoolVar(&opts.Exclude404, "exclude-404", false, "Exclude log lines with HTTP status 404 from all metrics")
+	flag.BoolVar(&opts.DisableCollectSummary, "disable-collect-summary", false, "Disable collection of summary metrics (keep only histograms)")
 	flag.BoolVar(&opts.Version, "version", false, "set to print version information")
 	flag.Parse()
 
@@ -115,6 +117,18 @@ func main() {
 	prof.SetupMemoryProfiling(opts.MemProfile, stopChan, &stopHandlers)
 
 	loadConfig(logger, &opts, &cfg)
+
+	if opts.Exclude404 {
+		for i := range cfg.Namespaces {
+			cfg.Namespaces[i].Exclude404 = true
+		}
+	}
+
+	if opts.DisableCollectSummary {
+		for i := range cfg.Namespaces {
+			cfg.Namespaces[i].DisableCollectSummary = true
+		}
+	}
 
 	logger.Debugf("using configuration %+v", cfg)
 
@@ -304,6 +318,10 @@ func processSource(logger *log.Logger, nsCfg *config.NamespaceConfig, t tail.Fol
 			continue
 		}
 
+		if shouldSkipMetrics(nsCfg.Exclude404, fields) {
+			continue
+		}
+
 		for i := range relabelings {
 			if str, ok := fields[relabelings[i].SourceValue]; ok {
 				mapped, err := relabelings[i].Map(str)
@@ -331,22 +349,41 @@ func processSource(logger *log.Logger, nsCfg *config.NamespaceConfig, t tail.Fol
 		}
 
 		if v, ok := observeMetrics(logger, fields, "upstream_response_time", floatFromFieldsMulti, metrics.ParseErrorsTotal); ok {
-			metrics.UpstreamSeconds.WithLabelValues(notCounterValues...).Observe(v)
+			if metrics.UpstreamSeconds != nil {
+				metrics.UpstreamSeconds.WithLabelValues(notCounterValues...).Observe(v)
+			}
 			metrics.UpstreamSecondsHist.WithLabelValues(notCounterValues...).Observe(v)
 		}
 
 		if v, ok := observeMetrics(logger, fields, "upstream_connect_time", floatFromFieldsMulti, metrics.ParseErrorsTotal); ok {
-			metrics.UpstreamConnectSeconds.WithLabelValues(notCounterValues...).Observe(v)
+			if metrics.UpstreamConnectSeconds != nil {
+				metrics.UpstreamConnectSeconds.WithLabelValues(notCounterValues...).Observe(v)
+			}
 			metrics.UpstreamConnectSecondsHist.WithLabelValues(notCounterValues...).Observe(v)
 		}
 
 		if v, ok := observeMetrics(logger, fields, "request_time", floatFromFields, metrics.ParseErrorsTotal); ok {
-			metrics.ResponseSeconds.WithLabelValues(notCounterValues...).Observe(v)
+			if metrics.ResponseSeconds != nil {
+				metrics.ResponseSeconds.WithLabelValues(notCounterValues...).Observe(v)
+			}
 			metrics.ResponseSecondsHist.WithLabelValues(notCounterValues...).Observe(v)
 		}
 	}
 
 	return nil
+}
+
+func shouldSkipMetrics(exclude404 bool, fields map[string]string) bool {
+	if !exclude404 {
+		return false
+	}
+
+	status, ok := fields["status"]
+	if !ok {
+		return false
+	}
+
+	return strings.TrimSpace(status) == "404"
 }
 
 func observeMetrics(logger *log.Logger, fields map[string]string, name string, extractor func(map[string]string, string) (float64, bool, error), parseErrors prometheus.Counter) (float64, bool) {

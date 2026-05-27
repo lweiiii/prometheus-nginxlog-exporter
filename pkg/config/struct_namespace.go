@@ -29,7 +29,9 @@ type NamespaceConfig struct {
 	RelabelConfigs   []RelabelConfig   `hcl:"relabel" yaml:"relabel_configs"`
 	HistogramBuckets []float64         `hcl:"histogram_buckets" yaml:"histogram_buckets"`
 
-	PrintLog bool `hcl:"print_log" yaml:"print_log"`
+	PrintLog              bool `hcl:"print_log" yaml:"print_log"`
+	Exclude404            bool `hcl:"exclude_404" yaml:"exclude_404"`
+	DisableCollectSummary bool `hcl:"disable_collect_summary" yaml:"disable_collect_summary"`
 
 	OrderedLabelNames  []string
 	OrderedLabelValues []string

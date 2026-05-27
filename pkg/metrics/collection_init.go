@@ -45,13 +45,31 @@ func (m *Collection) Init(cfg *config.NamespaceConfig) {
 		Help:        "Total amount of received bytes",
 	}, labels)
 
-	m.UpstreamSeconds = prometheus.NewSummaryVec(prometheus.SummaryOpts{
-		Namespace:   cfg.NamespacePrefix,
-		ConstLabels: cfg.NamespaceLabels,
-		Name:        "http_upstream_time_seconds",
-		Help:        "Time needed by upstream servers to handle requests",
-		Objectives:  map[float64]float64{0.5: 0.05, 0.9: 0.01, 0.99: 0.001},
-	}, labels)
+	if !cfg.DisableCollectSummary {
+		m.UpstreamSeconds = prometheus.NewSummaryVec(prometheus.SummaryOpts{
+			Namespace:   cfg.NamespacePrefix,
+			ConstLabels: cfg.NamespaceLabels,
+			Name:        "http_upstream_time_seconds",
+			Help:        "Time needed by upstream servers to handle requests",
+			Objectives:  map[float64]float64{0.5: 0.05, 0.9: 0.01, 0.99: 0.001},
+		}, labels)
+
+		m.UpstreamConnectSeconds = prometheus.NewSummaryVec(prometheus.SummaryOpts{
+			Namespace:   cfg.NamespacePrefix,
+			ConstLabels: cfg.NamespaceLabels,
+			Name:        "http_upstream_connect_time_seconds",
+			Help:        "Time needed to connect to upstream servers",
+			Objectives:  map[float64]float64{0.5: 0.05, 0.9: 0.01, 0.99: 0.001},
+		}, labels)
+
+		m.ResponseSeconds = prometheus.NewSummaryVec(prometheus.SummaryOpts{
+			Namespace:   cfg.NamespacePrefix,
+			ConstLabels: cfg.NamespaceLabels,
+			Name:        "http_response_time_seconds",
+			Help:        "Time needed by NGINX to handle requests",
+			Objectives:  map[float64]float64{0.5: 0.05, 0.9: 0.01, 0.99: 0.001},
+		}, labels)
+	}
 
 	m.UpstreamSecondsHist = prometheus.NewHistogramVec(prometheus.HistogramOpts{
 		Namespace:   cfg.NamespacePrefix,
@@ -61,28 +79,12 @@ func (m *Collection) Init(cfg *config.NamespaceConfig) {
 		Buckets:     cfg.HistogramBuckets,
 	}, labels)
 
-	m.UpstreamConnectSeconds = prometheus.NewSummaryVec(prometheus.SummaryOpts{
-		Namespace:   cfg.NamespacePrefix,
-		ConstLabels: cfg.NamespaceLabels,
-		Name:        "http_upstream_connect_time_seconds",
-		Help:        "Time needed to connect to upstream servers",
-		Objectives:  map[float64]float64{0.5: 0.05, 0.9: 0.01, 0.99: 0.001},
-	}, labels)
-
 	m.UpstreamConnectSecondsHist = prometheus.NewHistogramVec(prometheus.HistogramOpts{
 		Namespace:   cfg.NamespacePrefix,
 		ConstLabels: cfg.NamespaceLabels,
 		Name:        "http_upstream_connect_time_seconds_hist",
 		Help:        "Time needed to connect to upstream servers",
 		Buckets:     cfg.HistogramBuckets,
-	}, labels)
-
-	m.ResponseSeconds = prometheus.NewSummaryVec(prometheus.SummaryOpts{
-		Namespace:   cfg.NamespacePrefix,
-		ConstLabels: cfg.NamespaceLabels,
-		Name:        "http_response_time_seconds",
-		Help:        "Time needed by NGINX to handle requests",
-		Objectives:  map[float64]float64{0.5: 0.05, 0.9: 0.01, 0.99: 0.001},
 	}, labels)
 
 	m.ResponseSecondsHist = prometheus.NewHistogramVec(prometheus.HistogramOpts{

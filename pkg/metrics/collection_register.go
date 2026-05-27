@@ -6,11 +6,17 @@ func (c *Collection) MustRegister(r *prometheus.Registry) {
 	r.MustRegister(c.CountTotal)
 	r.MustRegister(c.RequestBytesTotal)
 	r.MustRegister(c.ResponseBytesTotal)
-	r.MustRegister(c.UpstreamSeconds)
+	if c.UpstreamSeconds != nil {
+		r.MustRegister(c.UpstreamSeconds)
+	}
 	r.MustRegister(c.UpstreamSecondsHist)
-	r.MustRegister(c.UpstreamConnectSeconds)
+	if c.UpstreamConnectSeconds != nil {
+		r.MustRegister(c.UpstreamConnectSeconds)
+	}
 	r.MustRegister(c.UpstreamConnectSecondsHist)
-	r.MustRegister(c.ResponseSeconds)
+	if c.ResponseSeconds != nil {
+		r.MustRegister(c.ResponseSeconds)
+	}
 	r.MustRegister(c.ResponseSecondsHist)
 	r.MustRegister(c.ParseErrorsTotal)
 }

@@ -14,6 +14,8 @@ type StartupFlags struct {
 	MetricsEndpoint            string
 	VerifyConfig               bool
 	Version                    bool
+	Exclude404                 bool
+	DisableCollectSummary      bool
 
 	LogLevel  string
 	LogFormat string

@@ -1,4 +1,7 @@
 /.idea/
+CLAUDE.md
+config.yml
 /prometheus-nginxlog-exporter
 /dist
 .history
+docs/

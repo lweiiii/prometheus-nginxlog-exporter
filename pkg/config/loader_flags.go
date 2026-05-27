@@ -10,9 +10,11 @@ func LoadConfigFromFlags(config *Config, flags *StartupFlags) error {
 	}
 	config.Namespaces = []NamespaceConfig{
 		{
-			Format: flags.Format,
-			Parser: flags.Parser,
-			Name:   flags.Namespace,
+			Format:     flags.Format,
+			Parser:     flags.Parser,
+			Name:       flags.Namespace,
+			Exclude404: flags.Exclude404,
+			DisableCollectSummary: flags.DisableCollectSummary,
 			SourceData: SourceData{
 				Files: flags.Filenames,
 			},

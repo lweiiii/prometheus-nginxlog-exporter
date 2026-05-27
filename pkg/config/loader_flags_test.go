@@ -41,3 +41,14 @@ func TestConfigContainsFilenamesFromFlags(t *testing.T) {
 	require.Len(t, cfg.Namespaces, 1)
 	require.Equal(t, FileSource(sf), cfg.Namespaces[0].SourceData.Files)
 }
+
+func TestConfigContainsExclude404FromFlags(t *testing.T) {
+	t.Parallel()
+
+	cfg := configFromFlags(t, StartupFlags{
+		Exclude404: true,
+	})
+
+	require.Len(t, cfg.Namespaces, 1)
+	require.True(t, cfg.Namespaces[0].Exclude404)
+}
