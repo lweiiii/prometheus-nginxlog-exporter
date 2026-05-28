@@ -606,6 +606,24 @@ log_format upstream_time '$remote_addr - $remote_user [$time_local] '
                          'rt=$request_time uct="$upstream_connect_time" uht="$upstream_header_time" urt="$upstream_response_time"';
 ```
 
+Documentation
+-------------
+
+详细的中文文档位于 `docs/` 目录下：
+
+- link:docs/01-使用配置指南.md[01 - 使用配置指南]
+- link:docs/02-日志收集原理与指标样例.md[02 - 日志收集原理与指标样例]
+- link:docs/03-性能风险分析.md[03 - 性能风险分析]
+- link:docs/04-指标时间与日志时间的关系.md[04 - 指标时间与日志时间的关系]
+- link:docs/05-日志轮转时的行为.md[05 - 日志轮转时的行为]
+- link:docs/06-时间判断机制.md[06 - 时间判断机制]
+- link:docs/07-存量日志文件的处理行为.md[07 - 存量日志文件的处理行为]
+- link:docs/08-导出指标详解.md[08 - 导出指标详解]
+- link:docs/09-过滤404状态码的实现分析.md[09 - 过滤404状态码的实现分析]
+- link:docs/10-URI归一化降低label基数.md[10 - URI归一化降低label基数]
+- link:docs/11-改善指南.md[11 - 改善指南]
+- link:docs/12-上线方针.md[12 - 上线方针]
+
 Credits
 -------
 
